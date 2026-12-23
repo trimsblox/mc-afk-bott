@@ -13,7 +13,7 @@ http.createServer((req, res) => {
 const options = {
   host: '148.113.1.60',
   port: 13561,
-  username: 'admin',
+  username: 'owner',
   version: false,
   checkTimeoutInterval: 60000, // 60 sec tak ping spike jhel lega
   connect: (client) => {
