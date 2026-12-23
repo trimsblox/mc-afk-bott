@@ -3,6 +3,7 @@ dns.setDefaultResultOrder('ipv4first')
 
 const mineflayer = require('mineflayer')
 const http = require('http')
+const net = require('net')
 
 http.createServer((req, res) => {
   res.write('Bot is running!')
@@ -10,10 +11,17 @@ http.createServer((req, res) => {
 }).listen(process.env.PORT || 3000)
 
 const options = {
-  host: 'thetokensmp.mcsh.gg',
-  port: 25565, // Agar MCServerHost par port alag hai, toh yahan badal dena
+  host: '148.113.1.60',
+  port: 13561,
   username: 'AFK_Bot_01',
-  version: false
+  version: false,
+  connect: (client) => {
+    client.setSocket(net.connect({
+      host: '148.113.1.60',
+      port: 13561,
+      family: 4
+    }))
+  }
 }
 
 function createBot() {
