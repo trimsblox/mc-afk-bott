@@ -15,6 +15,7 @@ const options = {
   port: 13561,
   username: 'admin',
   version: false,
+  checkTimeoutInterval: 60000, // 60 sec tak ping spike jhel lega
   connect: (client) => {
     client.setSocket(net.connect({
       host: '148.113.1.60',
@@ -40,7 +41,7 @@ function cleanup() {
   }
 }
 
-function scheduleReconnect(delayMs = 30000) {
+function scheduleReconnect(delayMs = 15000) {
   if (reconnectTimeout) return
   console.log(`Reconnect ${delayMs / 1000} sec baad hoga...`)
   reconnectTimeout = setTimeout(() => {
@@ -59,13 +60,14 @@ function createBot() {
     if (antiAfkInterval) clearInterval(antiAfkInterval)
     antiAfkInterval = setInterval(() => {
       if (!bot) return
-      const actions = ['forward', 'back', 'left', 'right', 'jump']
-      const act = actions[Math.floor(Math.random() * actions.length)]
-      bot.setControlState(act, true)
+      // Halka sa head ghumayega aur jump karega (AFK kick se bachne ke liye)
+      const yaw = Math.random() * Math.PI * 2
+      bot.look(yaw, 0, true).catch(() => {})
+      bot.setControlState('jump', true)
       setTimeout(() => {
-        if (bot) bot.setControlState(act, false)
-      }, 500)
-    }, 30000)
+        if (bot) bot.setControlState('jump', false)
+      }, 400)
+    }, 15000)
   })
 
   bot.on('kicked', (reason) => console.log('KICKED:', reason))
@@ -73,7 +75,7 @@ function createBot() {
   bot.on('end', (reason) => {
     console.log('Disconnect hua, reason:', reason)
     cleanup()
-    scheduleReconnect(30000)
+    scheduleReconnect(15000)
   })
 
   bot.on('error', (err) => {
