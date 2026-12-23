@@ -24,28 +24,61 @@ const options = {
   }
 }
 
+let bot = null
+let antiAfkInterval = null
+let reconnectTimeout = null
+
+function cleanup() {
+  if (antiAfkInterval) {
+    clearInterval(antiAfkInterval)
+    antiAfkInterval = null
+  }
+  if (bot) {
+    bot.removeAllListeners()
+    try { bot.end() } catch (e) {}
+    bot = null
+  }
+}
+
+function scheduleReconnect(delayMs = 30000) {
+  if (reconnectTimeout) return
+  console.log(`Reconnect ${delayMs / 1000} sec baad hoga...`)
+  reconnectTimeout = setTimeout(() => {
+    reconnectTimeout = null
+    createBot()
+  }, delayMs)
+}
+
 function createBot() {
-  const bot = mineflayer.createBot(options)
+  cleanup()
+  bot = mineflayer.createBot(options)
 
   bot.on('login', () => console.log('Bot server mein aa gaya!'))
 
   bot.on('spawn', () => {
-    setInterval(() => {
+    if (antiAfkInterval) clearInterval(antiAfkInterval)
+    antiAfkInterval = setInterval(() => {
+      if (!bot) return
       const actions = ['forward', 'back', 'left', 'right', 'jump']
       const act = actions[Math.floor(Math.random() * actions.length)]
       bot.setControlState(act, true)
-      setTimeout(() => bot.setControlState(act, false), 500)
+      setTimeout(() => {
+        if (bot) bot.setControlState(act, false)
+      }, 500)
     }, 30000)
   })
 
   bot.on('kicked', (reason) => console.log('KICKED:', reason))
 
   bot.on('end', (reason) => {
-    console.log('Disconnect hua, reason:', reason, '| 10 sec mein wapas judega...')
-    setTimeout(createBot, 10000)
+    console.log('Disconnect hua, reason:', reason)
+    cleanup()
+    scheduleReconnect(30000)
   })
 
-  bot.on('error', (err) => console.log('Error:', err.message))
+  bot.on('error', (err) => {
+    console.log('Error:', err.message)
+  })
 }
 
 createBot()
