@@ -1,3 +1,6 @@
+const dns = require('dns')
+dns.setDefaultResultOrder('ipv4first')
+
 const mineflayer = require('mineflayer')
 const http = require('http')
 
