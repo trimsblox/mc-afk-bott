@@ -13,7 +13,7 @@ http.createServer((req, res) => {
 const options = {
   host: '148.113.1.60',
   port: 13561,
-  username: 'owner',
+  username: 'onwer',
   version: false,
   checkTimeoutInterval: 60000, // 60 sec tak ping spike jhel lega
   connect: (client) => {
@@ -60,7 +60,6 @@ function createBot() {
     if (antiAfkInterval) clearInterval(antiAfkInterval)
     antiAfkInterval = setInterval(() => {
       if (!bot) return
-      // Halka sa head ghumayega aur jump karega (AFK kick se bachne ke liye)
       const yaw = Math.random() * Math.PI * 2
       bot.look(yaw, 0, true).catch(() => {})
       bot.setControlState('jump', true)
