@@ -41,7 +41,7 @@ function cleanup() {
   }
 }
 
-function scheduleReconnect(delayMs = 15000) {
+function scheduleReconnect(delayMs = 35000) {
   if (reconnectTimeout) return
   console.log(`Reconnect ${delayMs / 1000} sec baad hoga...`)
   reconnectTimeout = setTimeout(() => {
@@ -75,7 +75,7 @@ function createBot() {
   bot.on('end', (reason) => {
     console.log('Disconnect hua, reason:', reason)
     cleanup()
-    scheduleReconnect(15000)
+    scheduleReconnect(35000)
   })
 
   bot.on('error', (err) => {
