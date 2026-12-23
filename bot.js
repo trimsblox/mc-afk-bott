@@ -13,7 +13,7 @@ http.createServer((req, res) => {
 const options = {
   host: '148.113.1.60',
   port: 13561,
-  username: 'AFK_Bot_01',
+  username: 'admin',
   version: false,
   connect: (client) => {
     client.setSocket(net.connect({
