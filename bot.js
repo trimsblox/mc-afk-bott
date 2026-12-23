@@ -8,7 +8,7 @@ http.createServer((req, res) => {
 
 const options = {
   host: 'thetokensmp.mcsh.gg',
-  port: 25565, // Agar MCServerHost par port alag hai (jaise 25565 ke alawa kuch aur), toh yahan badal dena
+  port: 25565, // Agar MCServerHost par port alag hai, toh yahan badal dena
   username: 'AFK_Bot_01',
   version: false
 }
@@ -27,8 +27,10 @@ function createBot() {
     }, 30000)
   })
 
-  bot.on('end', () => {
-    console.log('Disconnect hua, 10 sec mein wapas judega...')
+  bot.on('kicked', (reason) => console.log('KICKED:', reason))
+
+  bot.on('end', (reason) => {
+    console.log('Disconnect hua, reason:', reason, '| 10 sec mein wapas judega...')
     setTimeout(createBot, 10000)
   })
 
